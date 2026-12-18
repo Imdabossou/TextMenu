@@ -19,6 +19,7 @@ jobs:
         run: shellcheck build.sh
       - name: Check the tag matches the version
         if: github.ref_type == 'tag'
-        run: grep -q "\"Version\": \"${GITHUB_REF_NAME#v}\"" package/metadata.json
+        run: |
+          grep -q "\"Version\": \"${GITHUB_REF_NAME#v}\"" package/metadata.json
       - name: Build
         run: ./build.sh
