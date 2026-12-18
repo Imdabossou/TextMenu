@@ -26,6 +26,7 @@ At run time it uses `kstart` and `kioclient` (kde-cli-tools) and `dbus-send` (db
 | `steps-folder` | Add Folder |
 | `steps-icon` | Icon instead of text |
 | `steps-system` | System Settings, Restart, Power Off and Log Out prompts |
+| `steps-review` | Programs in subfolders, incomplete entries, keyboard use and broken settings |
 | `steps-lock` | Lock Screen and Sleep |
 | `steps-vertical` | A vertical panel (screenshots only) |
 | `shots-light`, `shots-dark` | Pictures for the README |

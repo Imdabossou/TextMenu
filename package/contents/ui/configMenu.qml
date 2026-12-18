@@ -17,7 +17,10 @@ KCM.ScrollViewKCM {
     property string cfg_items
     property string cfg_itemsDefault
     readonly property var items: {
-        try { return JSON.parse(cfg_items) } catch (e) { return [] }
+        try {
+            const saved = JSON.parse(cfg_items)
+            return Array.isArray(saved) ? saved : []
+        } catch (e) { return [] }
     }
 
     // Plasma's own prompts, so each power action asks before it happens.
@@ -161,7 +164,9 @@ KCM.ScrollViewKCM {
                 text: modelData.name
                 icon.name: modelData.iconName
                 onClicked: {
-                    page.add({ name: modelData.name, icon: modelData.iconName, type: "app", target: modelData.id })
+                    // kstart wants the file name. The id differs for programs in subfolders, such as Wine's.
+                    const file = (modelData.entryPath || modelData.id).split("/").pop()
+                    page.add({ name: modelData.name, icon: modelData.iconName, type: "app", target: file })
                     picker.close()
                 }
             }
@@ -170,12 +175,12 @@ KCM.ScrollViewKCM {
 
     KIconThemes.IconDialog {
         id: buttonIconDialog
-        onIconNameChanged: if (iconName) page.cfg_icon = iconName
+        onIconNameChanged: name => { if (name) page.cfg_icon = name }
     }
 
     KIconThemes.IconDialog {
         id: iconDialog
-        onIconNameChanged: if (iconName) editor.iconName = iconName
+        onIconNameChanged: name => { if (name) editor.iconName = name }
     }
 
     Kirigami.Dialog {
@@ -186,8 +191,14 @@ KCM.ScrollViewKCM {
         title: index < 0 ? i18n("Add Command") : i18n("Edit Entry")
         padding: Kirigami.Units.largeSpacing
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+        readonly property bool complete: nameField.text.trim() !== "" && targetField.text.trim() !== ""
+        function updateOk() {
+            const ok = standardButton(QQC2.Dialog.Ok)
+            if (ok) ok.enabled = complete
+        }
+        onCompleteChanged: updateOk()
+        onOpened: updateOk()
         onAccepted: {
-            if (!nameField.text || !targetField.text) return
             const it = { name: nameField.text, icon: iconName, type: type, target: targetField.text }
             page.change(l => index < 0 ? l.push(it) : l.splice(index, 1, it))
         }

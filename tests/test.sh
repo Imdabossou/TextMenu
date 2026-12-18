@@ -17,3 +17,4 @@ trap 'rm -rf "$T"' EXIT
 kpackagetool6 -t Plasma/Applet -i $P/../package >/dev/null || exit 1
 timeout -k 5 ${LIMIT:-75} dbus-run-session -- kwin_wayland --virtual --xwayland --width $((1280*SCALE)) --height $((800*SCALE)) $LOCK --exit-with-session "bash $P/inner.sh" >$O/kwin.log 2>&1
 cat $O/result.log
+! grep -q "^FAIL" $O/result.log && grep -q "^ok    plasmashell alive" $O/result.log

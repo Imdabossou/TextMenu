@@ -12,8 +12,12 @@ PlasmoidItem {
     id: root
 
     readonly property var items: {
-        try { return JSON.parse(Plasmoid.configuration.items) } catch (e) { return [] }
+        try {
+            const saved = JSON.parse(Plasmoid.configuration.items)
+            return Array.isArray(saved) ? saved : []
+        } catch (e) { return [] }
     }
+    readonly property bool iconOnly: Plasmoid.configuration.icon !== ""
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
     preferredRepresentation: compactRepresentation
@@ -29,7 +33,7 @@ PlasmoidItem {
             cmd = "kstart --application " + quote(item.target.replace(/\.desktop$/, ""))
         } else if (item.type === "folder") {
             const home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace(/^file:\/\//, "")
-            cmd = "kioclient exec " + quote(item.target.replace(/^~(?=\/|$)/, decodeURIComponent(home)))
+            cmd = "kioclient exec " + quote(item.target.replace(/^~(?=\/|$)/, () => decodeURIComponent(home)))
         } else {
             cmd = "kstart -- sh -c " + quote(item.target)
         }
@@ -51,7 +55,7 @@ PlasmoidItem {
         id: button
         property bool wasExpanded: false
         // Length along the panel.
-        readonly property real buttonLength: (icon.visible ? Kirigami.Units.iconSizes.smallMedium : text.implicitWidth) + Kirigami.Units.largeSpacing * 2
+        readonly property real buttonLength: (root.iconOnly ? Kirigami.Units.iconSizes.smallMedium : text.implicitWidth) + Kirigami.Units.largeSpacing * 2
         Layout.minimumWidth: root.vertical ? 0 : buttonLength
         Layout.maximumWidth: root.vertical ? Infinity : buttonLength
         Layout.minimumHeight: root.vertical ? buttonLength : 0
@@ -63,6 +67,7 @@ PlasmoidItem {
         onPressed: wasExpanded = root.expanded
         onClicked: root.expanded = !wasExpanded
         Keys.onReturnPressed: root.expanded = !root.expanded
+        Keys.onEnterPressed: root.expanded = !root.expanded
         Keys.onSpacePressed: root.expanded = !root.expanded
 
         Rectangle {
@@ -75,13 +80,13 @@ PlasmoidItem {
             anchors.centerIn: parent
             width: Math.min(Kirigami.Units.iconSizes.smallMedium, parent.width, parent.height)
             height: width
-            visible: Plasmoid.configuration.icon !== ""
+            visible: root.iconOnly
             source: Plasmoid.configuration.icon
             selected: root.expanded
         }
         PC3.Label {
             id: text
-            visible: !icon.visible
+            visible: !root.iconOnly
             anchors.centerIn: parent
             // Reads bottom to top on a vertical panel, where a name would not fit across.
             width: root.vertical ? parent.height : parent.width
@@ -114,6 +119,7 @@ PlasmoidItem {
             highlight: PlasmaExtras.Highlight {}
             highlightMoveDuration: 0
             Keys.onReturnPressed: if (currentIndex >= 0) root.open(root.items[currentIndex])
+            Keys.onEnterPressed: if (currentIndex >= 0) root.open(root.items[currentIndex])
 
             Connections {
                 target: root
