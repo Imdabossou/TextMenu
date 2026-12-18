@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "Imdabossou" }],
+        "Category": "Application Launchers",
+        "Description": "A named panel button that opens your own list of programs, folders and power options",
+        "Icon": "application-menu",
+        "Id": "org.textmenu.plasma",
+        "License": "GPL-3.0+",
+        "Name": "Text Menu",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

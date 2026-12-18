@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check metadata and settings files
+        run: |
+          python3 -m json.tool package/metadata.json > /dev/null
+          python3 -c "import xml.etree.ElementTree as e; e.parse('package/contents/config/main.xml')"
+      - name: Check scripts
+        run: shellcheck build.sh
+      - name: Check the tag matches the version
+        if: github.ref_type == 'tag'
+        run: grep -q "\"Version\": \"${GITHUB_REF_NAME#v}\"" package/metadata.json
+      - name: Build
+        run: ./build.sh

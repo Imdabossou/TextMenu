@@ -1,0 +1,7 @@
+panels().forEach(function(p){p.remove()}); var p=new Panel; p.location="top"; p.height=32;
+function m(l,c,i){var w=p.addWidget("org.textmenu.plasma"); w.currentConfigGroup=["General"]; w.writeConfig("label",l); w.writeConfig("icon",c); w.writeConfig("items",JSON.stringify(i))}
+function e(n,i,t,g){return {name:n,icon:i,type:t,target:g}}
+m("System","start-here-kde-symbolic",[e("System Settings","preferences-system","app","systemsettings.desktop"),e("Lock Screen","system-lock-screen","command","true"),e("Sleep","system-suspend","command","true"),e("Restart","system-reboot","command","true"),e("Power Off","system-shutdown","command","true")]);
+m("Programs","",[e("Command Prompt","utilities-terminal","app","org.kde.konsole.desktop"),e("Web Browser","internet-web-browser","app","firefox.desktop"),e("File Explorer","system-file-manager","app","org.kde.dolphin.desktop"),e("Text Editor","kate","app","org.kde.kate.desktop"),e("Calculator","accessories-calculator","app","org.kde.kcalc.desktop"),e("System Monitor","utilities-system-monitor","app","org.kde.plasma-systemmonitor.desktop")]);
+m("Places","",[e("Documents","folder-documents","folder","~/Documents"),e("Downloads","folder-download","folder","~/Downloads"),e("Music","folder-music","folder","~/Music"),e("Pictures","folder-pictures","folder","~/Pictures")]);
+p.addWidget("org.kde.plasma.panelspacer"); p.addWidget("org.kde.plasma.digitalclock");

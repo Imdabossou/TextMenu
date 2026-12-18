@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="label" type="String"><default>Programs</default></entry>
+    <entry name="icon" type="String"><default></default></entry>
+    <entry name="items" type="String"><default>[]</default></entry>
+  </group>
+</kcfg>

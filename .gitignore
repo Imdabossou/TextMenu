@@ -1,0 +1,2 @@
+*.plasmoid
+tests/out-*/
