@@ -14,7 +14,7 @@ PlasmoidItem {
     readonly property var items: {
         try {
             const saved = JSON.parse(Plasmoid.configuration.items)
-            return Array.isArray(saved) ? saved : []
+            return Array.isArray(saved) ? saved.filter(i => i && i.name && i.target) : []
         } catch (e) { return [] }
     }
     readonly property bool iconOnly: Plasmoid.configuration.icon !== ""
@@ -40,6 +40,12 @@ PlasmoidItem {
         // Without this, a started program that logs anything is killed when the pipe to it closes.
         runner.connectSource(cmd + " >/dev/null 2>&1")
         root.expanded = false
+    }
+
+    // Not inside the menu: a ScrollView with more than its list in it shows nothing.
+    FontMetrics {
+        id: metrics
+        font: Kirigami.Theme.defaultFont
     }
 
     P5Support.DataSource {
@@ -96,14 +102,18 @@ PlasmoidItem {
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             textFormat: Text.PlainText
-            text: Plasmoid.configuration.label
+            // Without a name the button would be invisible.
+            text: Plasmoid.configuration.label.trim() || Plasmoid.title
             color: root.expanded ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
         }
     }
 
     fullRepresentation: PC3.ScrollView {
         id: view
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 15
+        // Wide enough for the longest name, within reason.
+        readonly property real longestName: Math.max(0, ...root.items.map(i => metrics.advanceWidth(i.name)))
+        Layout.preferredWidth: Math.max(Kirigami.Units.gridUnit * 15, Math.min(Kirigami.Units.gridUnit * 30,
+            longestName + Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.gridUnit * 3))
         Layout.minimumWidth: Kirigami.Units.gridUnit * 10
         Layout.preferredHeight: root.items.length ? Math.min(list.contentHeight, Kirigami.Units.gridUnit * 30) : Kirigami.Units.gridUnit * 10
         Layout.minimumHeight: Layout.preferredHeight
@@ -118,6 +128,12 @@ PlasmoidItem {
             keyNavigationEnabled: true
             highlight: PlasmaExtras.Highlight {}
             highlightMoveDuration: 0
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Home) currentIndex = Math.min(0, count - 1)
+                else if (event.key === Qt.Key_End) currentIndex = count - 1
+                else return
+                event.accepted = true
+            }
             Keys.onReturnPressed: if (currentIndex >= 0) root.open(root.items[currentIndex])
             Keys.onEnterPressed: if (currentIndex >= 0) root.open(root.items[currentIndex])
 
@@ -135,8 +151,21 @@ PlasmoidItem {
                 width: ListView.view.width
                 height: Math.round(Kirigami.Units.gridUnit * 1.75)
                 text: modelData.name
-                icon.name: modelData.icon
                 background: null
+                contentItem: RowLayout {
+                    spacing: Kirigami.Units.smallSpacing
+                    Kirigami.Icon {
+                        source: modelData.icon || ""
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                    }
+                    PC3.Label {
+                        text: modelData.name
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                }
                 onHoveredChanged: if (hovered) list.currentIndex = index
                 onClicked: root.open(modelData)
             }

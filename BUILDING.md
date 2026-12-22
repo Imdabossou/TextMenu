@@ -27,6 +27,10 @@ At run time it uses `kstart` and `kioclient` (kde-cli-tools) and `dbus-send` (db
 | `steps-icon` | Icon instead of text |
 | `steps-system` | System Settings, Restart, Power Off and Log Out prompts |
 | `steps-review` | Programs in subfolders, incomplete entries, keyboard use and broken settings |
+| `steps-names` | Blank, long and HTML-like names, icons from a file, damaged entries |
+| `steps-long` | A menu of 40 entries, and keeping the place in the settings list |
+| `steps-restart` | Settings after Plasma restarts |
+| `steps-autohide` | An auto-hiding panel |
 | `steps-lock` | Lock Screen and Sleep |
 | `steps-vertical` | A vertical panel (screenshots only) |
 | `shots-light`, `shots-dark` | Pictures for the README |

@@ -19,4 +19,5 @@ KDE Plasma 6 panel widget in plain QML. Id `org.textmenu.plasma`.
 
 - A program started through the `executable` engine is killed when it logs something after the launcher has exited, because the pipe is closed. Send its output to `/dev/null`.
 - `dbus-send` needs `--print-reply`. Without it the sender leaves before the service has started, and the request is dropped.
+- The menu's `ScrollView` may only contain its `ListView`. Anything else in it, even a `FontMetrics`, leaves the menu blank.
 - The tests block the system bus so that a power option can't reach the real computer. Keep it that way.

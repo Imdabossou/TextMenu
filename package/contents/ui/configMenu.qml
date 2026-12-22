@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import org.kde.iconthemes as KIconThemes
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
 
 KCM.ScrollViewKCM {
@@ -19,7 +20,7 @@ KCM.ScrollViewKCM {
     readonly property var items: {
         try {
             const saved = JSON.parse(cfg_items)
-            return Array.isArray(saved) ? saved : []
+            return Array.isArray(saved) ? saved.filter(i => i && i.name && i.target) : []
         } catch (e) { return [] }
     }
 
@@ -40,9 +41,16 @@ KCM.ScrollViewKCM {
     function change(edit) {
         const copy = items.slice()
         edit(copy)
+        // The list is rebuilt on every change, which would jump back to the top.
+        const y = list.contentY
         cfg_items = JSON.stringify(copy)
+        list.forceLayout()
+        list.contentY = Math.max(list.originY, Math.min(y, list.originY + list.contentHeight - list.height))
     }
-    function add(item) { change(l => l.push(item)) }
+    function add(item) {
+        change(l => l.push(item))
+        list.positionViewAtEnd()
+    }
     function move(from, to) { change(l => l.splice(to, 0, l.splice(from, 1)[0])) }
     function editItem(index) {
         editor.index = index
@@ -60,6 +68,7 @@ KCM.ScrollViewKCM {
                 Kirigami.FormData.label: i18n("Button text:")
                 QQC2.TextField {
                     text: page.cfg_label
+                    placeholderText: Plasmoid.title
                     onTextEdited: page.cfg_label = text
                 }
                 QQC2.Button {
@@ -103,6 +112,7 @@ KCM.ScrollViewKCM {
     }
 
     view: ListView {
+        id: list
         clip: true
         model: page.items
         delegate: QQC2.ItemDelegate {
